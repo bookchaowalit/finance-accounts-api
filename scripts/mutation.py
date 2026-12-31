@@ -6,7 +6,8 @@ The service code is the pinned platform-cellkit package; what this repository ow
 its rules: ``cell.yaml``, the migrations and the roles. Each mutant changes one of them
 in a throw-away copy of the repository and runs the tests there (``pytest -x``). A mutant
 is caught when a test fails. One whose database cannot even be built says nothing about
-the tests, so it is left out of the score and listed.
+the tests, so it is left out of the score and listed: caught is never counted for a
+mutant that was not tested (score = caught / (caught + survived)).
 """
 
 from __future__ import annotations
@@ -231,7 +232,10 @@ def main() -> int:
         caught = sum(result == "caught" for _, result in of_file)
         counted = sum(result != "no database" for _, result in of_file)
         total_caught, total = total_caught + caught, total + counted
-        print(f"{file}: {caught}/{counted} caught")
+        left_out = len(of_file) - counted
+        print(
+            f"{file}: {caught}/{counted} caught, {counted - caught} survived, {left_out} left out"
+        )
         for (_, what, _), result in of_file:
             if result != "caught":
                 print(f"  {result}: {what}")
