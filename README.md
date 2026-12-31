@@ -43,3 +43,18 @@ by redeploying an earlier deployment in Railway. `railway up` is no longer used.
 Railway variables: `SENTRY_DSN` (error reporting; unset = off, see `cellkit/_sentry.py` in platform-cellkit),
 `FINANCE_ACCOUNTS_DB_MODE=hosted`, `FINANCE_ACCOUNTS_DB_URL_API`,
 `FINANCE_ACCOUNTS_JWT_PUBLIC_KEY_PEM`, `FINANCE_ACCOUNTS_JWT_ISSUER`, `EMPIRE_PLATFORM_URL`.
+
+## Deeper checks
+
+The property tests (`tests/test_properties.py`) and the database rules
+(`tests/test_database_rules.py`) run with the normal `pytest`, so CI runs them.
+Two checks are run by hand, not in CI. Both use a local throw-away database only.
+
+```bash
+# mutation: change the rules in cell.yaml, migrations/ and db/roles.sql one at a time;
+# the tests must notice at least 70% of the changes
+uv run --extra dev python scripts/mutation.py --jobs 4
+
+# load: 20 callers for 90 s against a local server; fails past the stated error and p95 limits
+uv run --extra dev python scripts/load_api.py
+```
