@@ -2,6 +2,9 @@
 # Bank, cash, wallet, credit and investment accounts. Other finance cells point at an account by its id (account_id).
 # Amounts are exact (money = numeric(19,4), decimal = numeric(30,10); SPEC-003); cross-cell ids (account_id, ...) are plain bigints, not foreign keys.
 cell: finance-accounts
+# GET /readyz: 200 when the API role reaches this cell's tables, 503 when not. It wakes a sleeping database, so
+# the uptime monitor stays on /health; only the weekly quality check asks it.
+database_readiness: true
 title: Finance accounts
 resources:
   account:
