@@ -24,6 +24,7 @@ dev = [
     "pytest>=8",
     "pytest-cov>=7",
     "pgserver>=0.1.4",
+    "hypothesis>=6",
     "mcp>=2.3,<3",
     "mypy>=2.4",
     "types-PyYAML>=6",
